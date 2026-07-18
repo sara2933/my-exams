@@ -1,0 +1,404 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>آزمون کلمات هم‌آوا</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            max-width: 750px;
+            width: 100%;
+            border-radius: 28px;
+            padding: 30px 28px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 14px;
+            font-size: 28px;
+        }
+        .subhead {
+            text-align: center;
+            color: #64748b;
+            margin-top: 4px;
+            margin-bottom: 18px;
+            font-size: 15px;
+        }
+        .music-control {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .music-control button {
+            background: #e2e8f0;
+            border: none;
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #1e293b;
+            transition: 0.2s;
+        }
+        .music-control button:hover {
+            background: #cbd5e1;
+        }
+        .question-box {
+            background: #f8fafc;
+            padding: 22px 20px;
+            border-radius: 18px;
+            margin: 15px 0 20px;
+            border-right: 6px solid #3b82f6;
+        }
+        .question-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+        .question-text .blank {
+            display: inline-block;
+            min-width: 70px;
+            border-bottom: 2px solid #3b82f6;
+            margin: 0 4px;
+            padding-bottom: 2px;
+            color: #1e40af;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            background: white;
+            padding: 14px 20px;
+            border-radius: 14px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 19px;
+            font-weight: 500;
+            color: #1e293b;
+        }
+        .option:hover {
+            background: #eef2ff;
+            border-color: #818cf8;
+        }
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .option.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+        .option.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .feedback {
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 500;
+            font-size: 18px;
+            display: none;
+        }
+        .feedback.show {
+            display: block;
+        }
+        .feedback.correct-fb {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .feedback.wrong-fb {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .result-box {
+            background: #f1f5f9;
+            border-radius: 18px;
+            padding: 25px 20px;
+            margin-top: 25px;
+            text-align: center;
+            display: none;
+        }
+        .result-box.show {
+            display: block;
+        }
+        .score {
+            font-size: 36px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .detail {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #334155;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 18px;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 15px;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 18px;
+        }
+        .progress {
+            text-align: center;
+            color: #475569;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <h1>🍂 آزمون هم‌آوا</h1>
+    <div class="subhead">کلمه‌ی درست را در جای خالی انتخاب کنید</div>
+
+    <div class="music-control">
+        <button id="musicToggleBtn">🎵 پخش موسیقی پاییزی</button>
+    </div>
+
+    <div class="progress" id="progressText">سوال ۱ از ۹</div>
+
+    <div class="question-box">
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+        <div class="score" id="finalScore">۰</div>
+        <div class="detail" id="resultDetail"></div>
+        <button class="btn" onclick="restartQuiz()">↻ شروع مجدد</button>
+    </div>
+
+    <div class="footer">تهیه و تنظیم: سارا اقدامی مقدم</div>
+</div>
+
+<!-- 🍂 موسیقی بیکلام پاییزی (ملایم و دلنشین) -->
+<audio id="bgMusic" loop preload="auto">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" type="audio/mpeg">
+    <source src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/Chad_Crouch/Arps/Chad_Crouch_-_Arps_3.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    // ---------- سوالات (دقیقاً مطابق خواسته‌ی شما) ----------
+    const questions = [
+        { sentence: "پدرم گفت از من ...... است.", options: ["رازی", "راضی"], correct: 1 },
+        { sentence: "من و خواهرم باهم یک ...... داریم.", options: ["رازی", "راضی"], correct: 0 },
+        { sentence: "متن این کتاب ...... زیبایی دارد.", options: ["نثر", "نصر"], correct: 0 },
+        { sentence: "او در تاریکی ...... می‌شود.", options: ["هول", "هل"], correct: 0 },
+        { sentence: "مریم به عنوان نماینده کلاس ...... شد.", options: ["منصوب", "منسوب"], correct: 0 },
+        { sentence: "من ...... آخر هفته به کوه می‌روم.", options: ["غالباً", "قالباً"], correct: 0 },
+        { sentence: "آنچه معلم می‌گوید ...... است.", options: ["ثواب", "صواب"], correct: 1 },
+        { sentence: "ما برای خرید ...... به بازار رفتیم.", options: ["اثاث", "اساس"], correct: 0 },
+        { sentence: "...... انسان به هوا وابسته است.", options: ["حیاط", "حیات"], correct: 1 }
+    ];
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function prepareQuestions() {
+        return questions.map(q => {
+            const optWithIndex = q.options.map((text, idx) => ({ text, idx }));
+            const shuffled = shuffleArray([...optWithIndex]);
+            const newCorrectIndex = shuffled.findIndex(item => item.idx === q.correct);
+            return {
+                sentence: q.sentence,
+                options: shuffled.map(item => item.text),
+                correct: newCorrectIndex,
+            };
+        });
+    }
+
+    let shuffledQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    function shuffleQuestions() {
+        shuffledQuestions = shuffleArray(prepareQuestions());
+    }
+
+    // ---------- موسیقی پاییزی (بسیار ملایم) ----------
+    const audio = document.getElementById('bgMusic');
+    let musicPlaying = false;
+    const toggleBtn = document.getElementById('musicToggleBtn');
+
+    audio.volume = 0.12;
+
+    toggleBtn.addEventListener('click', function() {
+        if (musicPlaying) {
+            audio.pause();
+            musicPlaying = false;
+            toggleBtn.textContent = '🎵 پخش موسیقی پاییزی';
+        } else {
+            audio.play().catch(() => {});
+            musicPlaying = true;
+            toggleBtn.textContent = '🔇 قطع موسیقی';
+        }
+    });
+
+    window.addEventListener('load', function() {
+        audio.play().then(() => {
+            musicPlaying = true;
+            toggleBtn.textContent = '🔇 قطع موسیقی';
+        }).catch(() => {
+            musicPlaying = false;
+            toggleBtn.textContent = '🎵 پخش موسیقی پاییزی';
+        });
+    });
+
+    // ---------- رندر سوال ----------
+    function renderQuestion() {
+        if (currentQuestionIndex >= shuffledQuestions.length) {
+            showResult();
+            return;
+        }
+
+        const q = shuffledQuestions[currentQuestionIndex];
+        document.getElementById('progressText').textContent = `سوال ${currentQuestionIndex + 1} از ${shuffledQuestions.length}`;
+
+        // ✅ جای خالی فقط یک خط ساده
+        const sentenceHtml = q.sentence.replace('......', '<span class="blank">________</span>');
+        document.getElementById('questionText').innerHTML = sentenceHtml;
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        const feedback = document.getElementById('feedback');
+        feedback.className = 'feedback';
+        feedback.textContent = '';
+        answered = false;
+
+        q.options.forEach((optText, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.textContent = optText;
+            div.dataset.index = index;
+            div.addEventListener('click', () => handleOptionClick(index));
+            container.appendChild(div);
+        });
+    }
+
+    function handleOptionClick(selectedIndex) {
+        if (answered) return;
+        answered = true;
+
+        const q = shuffledQuestions[currentQuestionIndex];
+        const isCorrect = (selectedIndex === q.correct);
+        if (isCorrect) score += 10;
+
+        const options = document.querySelectorAll('.option');
+        options.forEach((el, idx) => {
+            el.classList.add('disabled');
+            if (idx === q.correct) {
+                el.classList.add('correct');
+            } else if (idx === selectedIndex && !isCorrect) {
+                el.classList.add('wrong');
+            }
+        });
+
+        const feedback = document.getElementById('feedback');
+        feedback.classList.add('show');
+        if (isCorrect) {
+            feedback.className = 'feedback show correct-fb';
+            feedback.textContent = '✅ پاسخ درست! +۱۰ امتیاز';
+        } else {
+            feedback.className = 'feedback show wrong-fb';
+            feedback.textContent = `❌ پاسخ نادرست. گزینه درست: "${q.options[q.correct]}"`;
+        }
+
+        setTimeout(() => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }, 1200);
+    }
+
+    function showResult() {
+        document.getElementById('progressText').classList.add('hidden');
+        document.querySelector('.question-box').style.display = 'none';
+        const resultBox = document.getElementById('resultBox');
+        resultBox.classList.add('show');
+        document.getElementById('finalScore').textContent = `${score} از ${shuffledQuestions.length * 10}`;
+        const total = shuffledQuestions.length * 10;
+        const percent = Math.round((score / total) * 100);
+        let msg = '';
+        if (percent === 100) msg = '🔥 عالی! کامل درست!';
+        else if (percent >= 80) msg = '👍 خیلی خوب!';
+        else if (percent >= 50) msg = '📘 قابل قبول، بیشتر تمرین کن.';
+        else msg = '📚 بهتر است دوباره مرور کنی.';
+        document.getElementById('resultDetail').textContent = msg;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        answered = false;
+        document.getElementById('progressText').classList.remove('hidden');
+        document.querySelector('.question-box').style.display = 'block';
+        document.getElementById('resultBox').classList.remove('show');
+        shuffleQuestions();
+        renderQuestion();
+    }
+
+    shuffleQuestions();
+    renderQuestion();
+</script>
+</body>
+</html>
